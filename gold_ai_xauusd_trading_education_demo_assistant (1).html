@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GOLD AI | XAU/USD Trading Education & Demo Assistant</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#060913',
+              900: '#0a0f1d',
+              850: '#0f1629',
+              800: '#111827',
+              700: '#1e293b',
+            },
+            gold: {
+              300: '#fde68a',
+              400: '#fbbf24',
+              500: '#d4af37',
+              600: '#b48a1e',
+              700: '#8c6812',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0a0f1d;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.85) 0%, rgba(10, 15, 29, 0.95) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-card-hover {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card-hover:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(212, 175, 55, 0.1);
+    }
+
+    /* Gold Gradient Text & Buttons */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 45%, #d4af37 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fbbf24 0%, #d4af37 100%);
+      color: #0a0f1d;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.25);
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 6px 20px rgba(251, 191, 36, 0.35);
+    }
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0f1d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+
+    /* Smooth Tab Transitions */
+    .tab-view {
+      display: none;
+      animation: fadeSlideUp 0.3s ease-out forwards;
+    }
+    .tab-view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fbbf24;
+      cursor: pointer;
+      border: 2px solid #0a0f1d;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-navy-900 text-slate-100 selection:bg-gold-500 selection:text-navy-950">
+
+  <!-- Toast / Message Box (Replaces alert) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- DESKTOP SIDEBAR NAVIGATION -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-navy-950 border-r border-gold-500/15 z-30">
+    <!-- Brand Logo -->
+    <div class="p-6 border-b border-gold-500/15 flex items-center gap-3.5">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-gold-300 via-gold-400 to-gold-600 flex items-center justify-center shadow-lg shadow-gold-500/20">
+        <i data-lucide="sparkles" class="w-6 h-6 text-navy-950 stroke-[2.2]"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-xl font-extrabold tracking-tight text-gold-gradient">GOLD AI</h1>
+          <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-gold-500/15 text-gold-400 border border-gold-500/30">EDU</span>
+        </div>
+        <p class="text-xs text-slate-400">XAU/USD Learning Assistant</p>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-medium transition-all text-left bg-gold-500/15 text-gold-400 border border-gold-500/30">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span>Dashboard Overview</span>
+      </button>
+
+      <button onclick="switchTab('ai-analysis')" data-nav="ai-analysis" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-medium transition-all text-left text-slate-400 hover:text-white hover:bg-navy-800/70">
+        <i data-lucide="cpu" class="w-5 h-5"></i>
+        <span>AI Scenario Explorer</span>
+      </button>
+
+      <button onclick="switchTab('academy')" data-nav="academy" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-medium transition-all text-left text-slate-400 hover:text-white hover:bg-navy-800/70">
+        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        <span>Academy & Candles</span>
+      </button>
+
+      <button onclick="switchTab('journal')" data-nav="journal" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-medium transition-all text-left text-slate-400 hover:text-white hover:bg-navy-800/70">
+        <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        <span>Demo Journal & Stats</span>
+      </button>
+
+      <button onclick="switchTab('risk')" data-nav="risk" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-medium transition-all text-left text-slate-400 hover:text-white hover:bg-navy-800/70">
+        <i data-lucide="shield-check" class="w-5 h-5"></i>
+        <span>Risk & Psychology</span>
+      </button>
+    </nav>
+
+    <!-- Sidebar Disclaimer Box -->
+    <div class="p-4 m-4 rounded-xl bg-navy-900/90 border border-amber-500/25">
+      <div class="flex items-center gap-2 text-amber-400 text-xs font-semibold mb-1.5">
+        <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+        <span>EDUCATIONAL MODE</span>
+      </div>
+      <p class="text-[11px] leading-relaxed text-slate-400">
+        Sample historical data only. No live market feed, no financial advice, and no real trades executed.
+      </p>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="flex-1 lg:pl-72 flex flex-col min-h-screen pb-24 lg:pb-10">
+    
+    <!-- TOP GLOBAL HEADER & DISCLAIMER BANNER -->
+    <header class="sticky top-0 z-20 bg-navy-900/90 backdrop-blur-md border-b border-gold-500/15">
+      <!-- Top Micro Disclaimer Strip -->
+      <div class="bg-amber-500/10 border-b border-amber-500/20 px-4 py-1.5 text-center">
+        <p class="text-[10px] sm:text-xs font-mono tracking-wider text-amber-300/95 font-medium">
+          EDUCATIONAL & DEMO PURPOSE ONLY • SAMPLE DATA • NO REAL TRADES EXECUTED
+        </p>
+      </div>
+
+      <!-- Main Header Bar -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <!-- Mobile Logo -->
+        <div class="flex items-center gap-2.5 lg:hidden">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-300 to-gold-600 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5 text-navy-950"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-lg text-gold-gradient tracking-tight">GOLD AI</span>
+          </div>
+        </div>
+
+        <!-- Desktop Active Page Title -->
+        <div class="hidden lg:flex items-center gap-3">
+          <h2 id="desktop-page-title" class="text-lg font-bold text-white">Dashboard Overview</h2>
+          <span class="text-slate-600">|</span>
+          <span class="text-xs text-slate-400">Exclusively focused on <strong class="text-gold-400">XAU/USD</strong> (Spot Gold vs US Dollar)</span>
+        </div>
+
+        <!-- Right Status Badges -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-navy-800 border border-gold-500/30">
+            <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+            <span class="text-xs font-mono font-bold text-gold-300">XAU/USD</span>
+          </div>
+          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-medium">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            <span>SAMPLE EDUCATIONAL DATA</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- ========================================================= -->
+      <!-- VIEW 1: DASHBOARD (STARTING VIEW)                         -->
+      <!-- ========================================================= -->
+      <section id="view-dashboard" class="tab-view active space-y-6">
+        
+        <!-- Welcome Banner -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-48 h-48 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="space-y-1.5 relative z-10">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-300 text-xs font-medium">
+              <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+              <span>Beginner-to-Pro Gold Learning Workspace</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+              Master <span class="text-gold-gradient">XAU/USD</span> Structure & Discipline
+            </h1>
+            <p class="text-sm text-slate-300 max-w-2xl">
+              Explore sample Gold price scenarios, practice risk-free trade journaling, and learn how institutional liquidity and macro drivers move Gold.
+            </p>
+          </div>
+          <div class="flex flex-wrap sm:flex-nowrap gap-3 shrink-0 relative z-10">
+            <button onclick="switchTab('ai-analysis')" class="btn-gold px-4 py-3 rounded-xl text-sm flex items-center justify-center gap-2 w-full sm:w-auto">
+              <i data-lucide="cpu" class="w-4 h-4"></i>
+              <span>Run AI Scenario</span>
+            </button>
+            <button onclick="switchTab('academy')" class="px-4 py-3 rounded-xl text-sm font-semibold bg-navy-800 hover:bg-navy-700 text-white border border-slate-700 flex items-center justify-center gap-2 w-full sm:w-auto transition">
+              <i data-lucide="book-open" class="w-4 h-4 text-gold-400"></i>
+              <span>Start Lessons</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Market Context Cards (4 Columns) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <!-- Card 1: Sample Trend Structure -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Sample Trend Structure</span>
+              <span class="p-2 rounded-lg bg-emerald-500/15 text-emerald-400">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div id="dash-trend-label" class="text-xl font-bold text-white">Higher Highs (Bullish)</div>
+            <p id="dash-trend-desc" class="text-xs text-slate-400 mt-1">Sample 4H structure holding above key psychological base.</p>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">Data Source:</span>
+              <span class="font-mono text-amber-400">Sample Scenario</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Key Educational Levels -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Educational Zones</span>
+              <span class="p-2 rounded-lg bg-gold-500/15 text-gold-400">
+                <i data-lucide="layers" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-rose-400 font-medium">Sample Resistance:</span>
+                <span id="dash-res-level" class="font-mono font-bold text-white">$2,665.00</span>
+              </div>
+              <div class="flex justify-between items-center text-sm">
+                <span class="text-emerald-400 font-medium">Sample Support:</span>
+                <span id="dash-sup-level" class="font-mono font-bold text-white">$2,625.00</span>
+              </div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">Spread (Typical):</span>
+              <span class="font-mono text-slate-300">~15 - 25 pts</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Volatility Meter -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">XAU/USD Volatility</span>
+              <span class="p-2 rounded-lg bg-amber-500/15 text-amber-400">
+                <i data-lucide="activity" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="dash-atr-val" class="text-xl font-bold font-mono text-white">$24.50</span>
+              <span class="text-xs text-amber-400 font-medium">Sample Daily ATR</span>
+            </div>
+            <div class="w-full bg-navy-950 h-2 rounded-full mt-2.5 overflow-hidden border border-slate-800">
+              <div class="bg-gradient-to-r from-emerald-400 via-gold-400 to-rose-500 h-full rounded-full" style="width: 68%;"></div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">Gold moves fast—always use a Stop Loss.</p>
+          </div>
+
+          <!-- Card 4: Session Guide -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Session Liquidity Guide</span>
+              <span class="p-2 rounded-lg bg-sky-500/15 text-sky-400">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="text-lg font-bold text-white">London / NY Overlap</div>
+            <p class="text-xs text-slate-400 mt-1">13:00 – 17:00 UTC typically brings peak XAU/USD volume & breakouts.</p>
+            <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-[11px]">
+              <span class="text-slate-500">Asian Session:</span>
+              <span class="text-slate-300">Often Range-Bound</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Sample Candlestick & Area Chart Section -->
+        <div class="glass-card rounded-2xl p-4 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-lg font-bold text-white">XAU/USD Sample Price Action Visualizer</h3>
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                  SAMPLE HISTORICAL SCENARIO
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Interactive educational chart illustrating support, resistance, and swing structure. Hover or tap candles to inspect OHLC sample values.
+              </p>
+            </div>
+
+            <!-- Chart Controls: Timeframe & Chart Style -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl bg-navy-950 p-1 border border-slate-800">
+                <button onclick="setChartTimeframe('1H')" id="tf-1H" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition bg-gold-500 text-navy-950">1H</button>
+                <button onclick="setChartTimeframe('4H')" id="tf-4H" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white">4H</button>
+                <button onclick="setChartTimeframe('1D')" id="tf-1D" class="tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white">1D</button>
+              </div>
+              <button onclick="toggleChartZones()" id="btn-toggle-zones" class="px-3 py-2 rounded-xl text-xs font-semibold bg-navy-800 border border-gold-500/30 text-gold-300 hover:bg-navy-700 transition flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>S/R Zones: ON</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- OHLC Hover Readout Bar -->
+          <div id="chart-ohlc-bar" class="flex flex-wrap items-center justify-between gap-2 py-2.5 px-3 mt-3 rounded-xl bg-navy-950/90 border border-slate-800/80 text-xs font-mono">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+              <span class="text-slate-400">Candle: <strong id="ohlc-idx" class="text-white">#20 (Latest Sample)</strong></span>
+              <span class="text-slate-400">O: <strong id="ohlc-o" class="text-slate-200">2660.20</strong></span>
+              <span class="text-slate-400">H: <strong id="ohlc-h" class="text-emerald-400">2664.80</strong></span>
+              <span class="text-slate-400">L: <strong id="ohlc-l" class="text-rose-400">2658.00</strong></span>
+              <span class="text-slate-400">C: <strong id="ohlc-c" class="text-gold-400">2663.10</strong></span>
+            </div>
+            <span class="text-[11px] text-amber-400/90">*Simulated Educational Values</span>
+          </div>
+
+          <!-- Responsive Canvas Container -->
+          <div id="chart-container" class="relative w-full h-72 sm:h-96 mt-3 rounded-xl bg-navy-950 border border-slate-800/90 overflow-hidden cursor-crosshair">
+            <canvas id="goldChartCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Chart Legend -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mt-3 text-xs text-slate-400">
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> Bullish Candle (Close &gt; Open)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-rose-500 inline-block"></span> Bearish Candle (Close &lt; Open)</span>
+              <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-gold-400 inline-block"></span> 20-EMA Sample Trendline</span>
+            </div>
+            <span class="text-slate-500 italic">Tip: Tap or drag across the chart to inspect individual candles.</span>
+          </div>
+        </div>
+
+        <!-- Quick-Launch Educational Modules Grid -->
+        <div>
+          <h3 class="text-base font-bold text-white mb-3 flex items-center gap-2">
+            <i data-lucide="grid" class="w-4 h-4 text-gold-400"></i>
+            <span>Interactive Learning Modules</span>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Module 1 -->
+            <button onclick="switchTab('ai-analysis')" class="glass-card glass-card-hover rounded-2xl p-5 text-left flex flex-col justify-between group">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                  <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <h4 class="font-bold text-white text-base">AI Scenario Explorer</h4>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                  Analyze sample XAU/USD setups with structured Bullish & Bearish scenarios and clear invalidation rules.
+                </p>
+              </div>
+              <div class="mt-4 text-xs font-semibold text-gold-400 flex items-center gap-1">
+                <span>Explore Scenarios</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </button>
+
+            <!-- Module 2 -->
+            <button onclick="switchTab('academy')" class="glass-card glass-card-hover rounded-2xl p-5 text-left flex flex-col justify-between group">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                  <i data-lucide="candlestick-chart" class="w-5 h-5"></i>
+                </div>
+                <h4 class="font-bold text-white text-base">Academy & Candles</h4>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                  Step-by-step Gold curriculum, SVG candlestick psychology lab, and macro news impact guides.
+                </p>
+              </div>
+              <div class="mt-4 text-xs font-semibold text-sky-400 flex items-center gap-1">
+                <span>Open Academy</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </button>
+
+            <!-- Module 3 -->
+            <button onclick="switchTab('journal')" class="glass-card glass-card-hover rounded-2xl p-5 text-left flex flex-col justify-between group">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                  <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                </div>
+                <h4 class="font-bold text-white text-base">Demo Trade Journal</h4>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                  Log practice setups locally, track your demo win rate, and review emotional discipline notes.
+                </p>
+              </div>
+              <div class="mt-4 text-xs font-semibold text-emerald-400 flex items-center gap-1">
+                <span>Open Journal</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </button>
+
+            <!-- Module 4 -->
+            <button onclick="switchTab('risk')" class="glass-card glass-card-hover rounded-2xl p-5 text-left flex flex-col justify-between group">
+              <div>
+                <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center mb-3 group-hover:scale-110 transition">
+                  <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <h4 class="font-bold text-white text-base">Risk & Psychology</h4>
+                <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                  Calculate safe XAU/USD lot sizes before entering a demo trade and complete the anti-FOMO checklist.
+                </p>
+              </div>
+              <div class="mt-4 text-xs font-semibold text-purple-400 flex items-center gap-1">
+                <span>Calculate Risk</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 2: AI GOLD ANALYSIS (SCENARIO EXPLORER)              -->
+      <!-- ========================================================= -->
+      <section id="view-ai-analysis" class="tab-view space-y-6">
+        <div class="glass-card rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-xl font-bold text-white">AI Gold Scenario Explorer</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                  EDUCATIONAL BREAKDOWN
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                Select a sample XAU/USD market condition or ask a custom structural question. GOLD AI explains both Bullish and Bearish scenarios objectively without financial advice.
+              </p>
+            </div>
+          </div>
+
+          <!-- Preset Educational Scenario Buttons -->
+          <div class="mt-4">
+            <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5">
+              1. Choose a Sample XAU/USD Market Scenario:
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <button onclick="runAiScenario('resistance_test')" class="scenario-preset-btn p-3 rounded-xl bg-navy-950 hover:bg-navy-800 border border-gold-500/40 text-left transition">
+                <div class="text-xs font-bold text-gold-400">Resistance Breakout Test</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Sample price approaching $2,665 supply zone</div>
+              </button>
+              <button onclick="runAiScenario('support_bounce')" class="scenario-preset-btn p-3 rounded-xl bg-navy-950 hover:bg-navy-800 border border-slate-800 text-left transition">
+                <div class="text-xs font-bold text-emerald-400">Higher-Low Support Test</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Pullback into $2,625 sample demand zone</div>
+              </button>
+              <button onclick="runAiScenario('cpi_volatility')" class="scenario-preset-btn p-3 rounded-xl bg-navy-950 hover:bg-navy-800 border border-slate-800 text-left transition">
+                <div class="text-xs font-bold text-sky-400">High-Impact USD News</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Sample US CPI / Fed rate volatility spike</div>
+              </button>
+              <button onclick="runAiScenario('asian_range')" class="scenario-preset-btn p-3 rounded-xl bg-navy-950 hover:bg-navy-800 border border-slate-800 text-left transition">
+                <div class="text-xs font-bold text-purple-400">London Session Liquidity Sweep</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">False breakout above Asian session highs</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom Educational Prompt Input -->
+          <div class="mt-4 pt-4 border-t border-slate-800/80">
+            <label for="ai-custom-prompt" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+              2. Or Describe Your Own Sample XAU/USD Setup to Study:
+            </label>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="ai-custom-prompt" placeholder="e.g., Sample Gold is consolidating at $2,640 before NFP news. What should I watch?" class="flex-1 px-4 py-3 rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-400 focus:outline-none text-sm text-white placeholder-slate-500">
+              <button onclick="handleCustomAiQuery()" id="ai-submit-btn" class="btn-gold px-5 py-3 rounded-xl text-sm flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Analyze Sample</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="ai-loading" class="hidden glass-card rounded-2xl p-8 text-center space-y-3">
+          <div class="w-10 h-10 border-4 border-gold-500/30 border-t-gold-400 rounded-full animate-spin mx-auto"></div>
+          <p class="text-sm font-medium text-gold-300">Structuring Bullish & Bearish educational scenarios...</p>
+        </div>
+
+        <!-- AI Scenario Output Container -->
+        <div id="ai-output-area" class="space-y-4">
+          <!-- Context Summary Banner -->
+          <div class="glass-card rounded-2xl p-5 border-l-4 border-l-gold-400">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 id="ai-scenario-title" class="text-lg font-bold text-white">Scenario: Sample Resistance Breakout Test ($2,665.00)</h3>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded bg-navy-950 text-amber-300 border border-amber-500/30">
+                SAMPLE EDUCATIONAL ANALYSIS
+              </span>
+            </div>
+            <p id="ai-scenario-summary" class="text-sm text-slate-300 leading-relaxed">
+              In this sample scenario, XAU/USD has rallied from $2,625.00 into a major horizontal resistance zone near $2,665.00. Beginners often rush to buy right at resistance, whereas disciplined traders wait to see whether price breaks and holds above or rejects sharply.
+            </p>
+          </div>
+
+          <!-- Dual Bullish vs Bearish Scenario Cards -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- BULLISH SCENARIO CARD -->
+            <div class="glass-card rounded-2xl p-5 border-t-4 border-t-emerald-500 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-emerald-400 text-base">Bullish Scenario (If Buyers Control)</h4>
+                    <span class="text-[11px] text-slate-400">Educational Continuation Concept</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3 text-sm">
+                <div class="p-3 rounded-xl bg-navy-950/90 border border-slate-800">
+                  <div class="text-xs font-semibold text-emerald-400 uppercase mb-1">What Traders Look For (Confirmation)</div>
+                  <p id="ai-bull-trigger" class="text-slate-300 text-xs leading-relaxed">
+                    A strong 1H or 4H candle body closing cleanly above $2,665.00, followed by a calm retest of $2,665.00 acting as new support.
+                  </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-navy-950/90 border border-slate-800">
+                  <div class="text-xs font-semibold text-slate-300 uppercase mb-1">Next Sample Educational Zones</div>
+                  <p id="ai-bull-targets" class="text-slate-300 text-xs font-mono">
+                    Zone 1: $2,678.00 (Prior Swing High) • Zone 2: $2,690.00 (Psychological Round Number)
+                  </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25">
+                  <div class="text-xs font-semibold text-rose-400 uppercase mb-1">Scenario Invalidation (When Idea is Wrong)</div>
+                  <p id="ai-bull-invalidation" class="text-slate-300 text-xs leading-relaxed">
+                    If price falls back below $2,658.00 after the breakout, it signals a "fakeout" (bull trap) and invalidates the bullish setup.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- BEARISH SCENARIO CARD -->
+            <div class="glass-card rounded-2xl p-5 border-t-4 border-t-rose-500 space-y-4">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-bold text-rose-400 text-base">Bearish Scenario (If Sellers Reject)</h4>
+                    <span class="text-[11px] text-slate-400">Educational Reversal / Pullback Concept</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3 text-sm">
+                <div class="p-3 rounded-xl bg-navy-950/90 border border-slate-800">
+                  <div class="text-xs font-semibold text-rose-400 uppercase mb-1">What Traders Look For (Confirmation)</div>
+                  <p id="ai-bear-trigger" class="text-slate-300 text-xs leading-relaxed">
+                    A long upper wick (Shooting Star) or Bearish Engulfing candle at $2,665.00 showing sellers absorbing buy orders.
+                  </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-navy-950/90 border border-slate-800">
+                  <div class="text-xs font-semibold text-slate-300 uppercase mb-1">Next Sample Educational Zones</div>
+                  <p id="ai-bear-targets" class="text-slate-300 text-xs font-mono">
+                    Zone 1: $2,645.00 (Mid-Range Pivot) • Zone 2: $2,625.00 (Major Sample Support)
+                  </p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                  <div class="text-xs font-semibold text-emerald-400 uppercase mb-1">Scenario Invalidation (When Idea is Wrong)</div>
+                  <p id="ai-bear-invalidation" class="text-slate-300 text-xs leading-relaxed">
+                    A decisive 1H candle close above $2,670.00 proves sellers failed to hold resistance and invalidates the bearish idea.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Beginner Key Takeaway Box -->
+          <div class="p-4 rounded-2xl bg-gold-500/10 border border-gold-500/30 flex items-start gap-3">
+            <i data-lucide="lightbulb" class="w-5 h-5 text-gold-400 shrink-0 mt-0.5"></i>
+            <div class="text-xs text-slate-200 leading-relaxed">
+              <strong class="text-gold-300">GOLD AI Beginner Lesson:</strong> Notice how a professional analyst never predicts with 100% certainty. Instead, they map out <em>"If X happens, I look for A; if Y happens, I look for B"</em>—and always define where they are wrong before risking a single demo dollar.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 3: ACADEMY & CANDLESTICK LAB                         -->
+      <!-- ========================================================= -->
+      <section id="view-academy" class="tab-view space-y-6">
+        
+        <!-- Sub-Navigation Pills for Academy -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchAcademySub('curriculum')" id="acad-btn-curriculum" class="acad-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gold-500 text-navy-950 transition">
+            1. Beginner-to-Pro Curriculum
+          </button>
+          <button onclick="switchAcademySub('candlesticks')" id="acad-btn-candlesticks" class="acad-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 text-slate-300 hover:text-white border border-slate-700 transition">
+            2. Interactive Candlestick Lab
+          </button>
+          <button onclick="switchAcademySub('news')" id="acad-btn-news" class="acad-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 text-slate-300 hover:text-white border border-slate-700 transition">
+            3. Gold Macro & News Drivers
+          </button>
+        </div>
+
+        <!-- SUB-VIEW A: CURRICULUM -->
+        <div id="acad-sub-curriculum" class="space-y-4">
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h2 class="text-xl font-bold text-white">XAU/USD Structured Learning Path</h2>
+                <p class="text-xs text-slate-400 mt-1">Click any module below to read the beginner-friendly lesson and mark it completed.</p>
+              </div>
+              <div class="text-right">
+                <span id="lesson-progress-text" class="text-xs font-mono font-bold text-gold-400">0 / 4 Completed</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="curriculum-grid">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Active Lesson Reader -->
+          <div id="lesson-reader" class="glass-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-gold-400">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+              <div>
+                <span id="reader-level" class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-gold-500/15 text-gold-300">Level 1 • Beginner</span>
+                <h3 id="reader-title" class="text-lg font-bold text-white mt-1">Understanding XAU/USD Pips, Points & Contract Size</h3>
+              </div>
+              <button onclick="toggleLessonComplete()" id="reader-complete-btn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition flex items-center gap-1.5">
+                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                <span>Mark Lesson Complete</span>
+              </button>
+            </div>
+            <div id="reader-body" class="mt-4 space-y-3 text-sm text-slate-300 leading-relaxed">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW B: INTERACTIVE CANDLESTICK LAB -->
+        <div id="acad-sub-candlesticks" class="hidden space-y-4">
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <h2 class="text-xl font-bold text-white">Interactive Candlestick Psychology Lab</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Candlesticks reveal the battle between Gold buyers (bulls) and sellers (bears). Select a pattern to inspect its anatomy and psychology.
+            </p>
+
+            <!-- Pattern Selector Buttons -->
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button onclick="selectCandlePattern('bullish_engulfing')" id="pat-bullish_engulfing" class="pat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gold-500 text-navy-950 transition">Bullish Engulfing</button>
+              <button onclick="selectCandlePattern('hammer')" id="pat-hammer" class="pat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-800 text-slate-300 border border-slate-700 transition">Bullish Pin Bar (Hammer)</button>
+              <button onclick="selectCandlePattern('shooting_star')" id="pat-shooting_star" class="pat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-800 text-slate-300 border border-slate-700 transition">Shooting Star (Rejection)</button>
+              <button onclick="selectCandlePattern('doji')" id="pat-doji" class="pat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-800 text-slate-300 border border-slate-700 transition">Indecision Doji</button>
+              <button onclick="selectCandlePattern('morning_star')" id="pat-morning_star" class="pat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-800 text-slate-300 border border-slate-700 transition">Morning Star (3-Candle)</button>
+            </div>
+
+            <!-- Pattern Inspector Display -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-center">
+              <!-- SVG Candlestick Diagram Box -->
+              <div class="lg:col-span-5 bg-navy-950 rounded-2xl p-6 border border-slate-800 flex flex-col items-center justify-center min-h-[260px]">
+                <div id="candle-svg-container" class="w-full max-w-[240px] h-48 flex items-center justify-center">
+                  <!-- Dynamic SVG rendered here -->
+                </div>
+                <span id="candle-bias-badge" class="mt-3 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  BULLISH REVERSAL SIGNAL
+                </span>
+              </div>
+
+              <!-- Pattern Explanation -->
+              <div class="lg:col-span-7 space-y-4">
+                <div>
+                  <h3 id="candle-title" class="text-xl font-bold text-white">Bullish Engulfing Pattern</h3>
+                  <p id="candle-subtitle" class="text-xs text-gold-400 font-medium mt-0.5">Strong Buyer Takeover at Support</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-navy-950/90 border border-slate-800 space-y-2">
+                  <div class="text-xs font-bold text-slate-300 uppercase">Buyer vs. Seller Psychology</div>
+                  <p id="candle-psychology" class="text-sm text-slate-300 leading-relaxed">
+                    A small red (bearish) candle is completely swallowed by a large green (bullish) candle. This tells us sellers tried to push Gold lower, but strong institutional buyers stepped in and overwhelmed all selling pressure.
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                    <div class="text-xs font-bold text-emerald-400 mb-1">Best Location to Spot</div>
+                    <p id="candle-location" class="text-xs text-slate-300">At a major Support zone or higher-timeframe Demand level after a pullback.</p>
+                  </div>
+                  <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25">
+                    <div class="text-xs font-bold text-amber-400 mb-1">Common Beginner Mistake</div>
+                    <p id="candle-mistake" class="text-xs text-slate-300">Trading engulfing candles in the middle of a choppy range without waiting for candle close.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW C: MARKET NEWS & MACRO DRIVERS -->
+        <div id="acad-sub-news" class="hidden space-y-4">
+          <div class="glass-card rounded-2xl p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-xl font-bold text-white">What Moves Gold? Macro & News Guide</h2>
+                <p class="text-xs text-slate-400 mt-1">Sample educational news scenarios showing how macroeconomic events affect XAU/USD.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded text-[11px] font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                SAMPLE EDUCATIONAL HEADLINES
+              </span>
+            </div>
+
+            <!-- 4 Core Macro Pillars -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+              <div class="p-4 rounded-xl bg-navy-950 border border-slate-800">
+                <div class="text-xs font-bold text-gold-400 mb-1">1. US Dollar (DXY)</div>
+                <p class="text-xs text-slate-300 leading-relaxed">Gold is priced in USD. Generally, a <strong class="text-rose-400">stronger DXY</strong> pushes Gold down, while a <strong class="text-emerald-400">weaker DXY</strong> lifts Gold up.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-navy-950 border border-slate-800">
+                <div class="text-xs font-bold text-gold-400 mb-1">2. Interest Rates & Yields</div>
+                <p class="text-xs text-slate-300 leading-relaxed">Gold pays no interest. When US Treasury yields rise, holding Gold becomes less attractive, often pressuring XAU/USD.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-navy-950 border border-slate-800">
+                <div class="text-xs font-bold text-gold-400 mb-1">3. Inflation Data (CPI/PCE)</div>
+                <p class="text-xs text-slate-300 leading-relaxed">High inflation can boost Gold as a hedge, unless it forces the Federal Reserve to hike interest rates aggressively.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-navy-950 border border-slate-800">
+                <div class="text-xs font-bold text-gold-400 mb-1">4. Safe-Haven Demand</div>
+                <p class="text-xs text-slate-300 leading-relaxed">During geopolitical uncertainty or banking stress, global investors often buy Gold as a traditional safe-haven asset.</p>
+              </div>
+            </div>
+
+            <!-- Sample News Feed Cards -->
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Sample Educational News Scenarios</h3>
+            <div class="space-y-3">
+              <div class="p-4 rounded-xl bg-navy-950/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400">HIGH IMPACT • SAMPLE</span>
+                    <span class="text-xs text-slate-500 font-mono">US CPI Inflation Report</span>
+                  </div>
+                  <h4 class="font-bold text-white text-sm">"Sample Scenario: US Core CPI Comes in Cooler Than Expected at 2.8%"</h4>
+                  <p class="text-xs text-slate-400">
+                    <strong class="text-gold-300">Educational Explanation:</strong> Cooler inflation increases market expectations for Federal Reserve rate cuts, weakening the US Dollar and typically creating bullish momentum for XAU/USD.
+                  </p>
+                </div>
+                <span class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 text-xs font-mono font-bold shrink-0 text-center">
+                  Typical Gold Bias: Bullish
+                </span>
+              </div>
+
+              <div class="p-4 rounded-xl bg-navy-950/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400">HIGH IMPACT • SAMPLE</span>
+                    <span class="text-xs text-slate-500 font-mono">Non-Farm Payrolls (NFP)</span>
+                  </div>
+                  <h4 class="font-bold text-white text-sm">"Sample Scenario: US Job Growth Surges Past Forecast; Unemployment Drops"</h4>
+                  <p class="text-xs text-slate-400">
+                    <strong class="text-gold-300">Educational Explanation:</strong> A booming labor market signals a strong US economy, reducing the urgency for rate cuts. US Yields and DXY often spike, putting downward pressure on XAU/USD.
+                  </p>
+                </div>
+                <span class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-mono font-bold shrink-0 text-center">
+                  Typical Gold Bias: Bearish
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 4: DEMO JOURNAL & PERFORMANCE TRACKER                -->
+      <!-- ========================================================= -->
+      <section id="view-journal" class="tab-view space-y-6">
+        
+        <!-- Performance Tracker Stats Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <span class="text-xs text-slate-400 uppercase font-medium">Total Demo Trades</span>
+            <div id="stat-total-trades" class="text-2xl sm:text-3xl font-extrabold font-mono text-white mt-1">0</div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Saved locally in browser</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <span class="text-xs text-slate-400 uppercase font-medium">Demo Win Rate</span>
+            <div id="stat-win-rate" class="text-2xl sm:text-3xl font-extrabold font-mono text-gold-400 mt-1">0%</div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Focus on process over outcome</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <span class="text-xs text-slate-400 uppercase font-medium">Wins / Losses / BE</span>
+            <div class="text-xl sm:text-2xl font-extrabold font-mono mt-1">
+              <span id="stat-wins" class="text-emerald-400">0</span>
+              <span class="text-slate-600">/</span>
+              <span id="stat-losses" class="text-rose-400">0</span>
+              <span class="text-slate-600">/</span>
+              <span id="stat-be" class="text-slate-300">0</span>
+            </div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Practice trade breakdown</span>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 sm:p-5">
+            <span class="text-xs text-slate-400 uppercase font-medium">Discipline Score</span>
+            <div id="stat-discipline" class="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-400 mt-1">100%</div>
+            <span class="text-[11px] text-slate-500 mt-1 block">Setups with Stop-Loss logged</span>
+          </div>
+        </div>
+
+        <!-- Visual Win/Loss Progress Bar -->
+        <div class="glass-card rounded-2xl p-5">
+          <div class="flex items-center justify-between text-xs font-medium mb-2">
+            <span class="text-slate-300 font-bold">Demo Performance Distribution</span>
+            <span class="text-amber-400 font-mono">DEMO PRACTICE ONLY</span>
+          </div>
+          <div class="w-full h-4 bg-navy-950 rounded-full overflow-hidden flex border border-slate-800">
+            <div id="bar-wins" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="bar-be" class="bg-slate-500 h-full transition-all duration-500" style="width: 0%"></div>
+            <div id="bar-losses" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 mt-2.5 text-xs text-slate-400">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Demo Wins</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Breakeven</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Demo Losses</span>
+          </div>
+        </div>
+
+        <!-- Add New Demo Trade Form & History -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Form -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+            <div class="border-b border-slate-800 pb-3">
+              <h3 class="text-lg font-bold text-white">Log Practice XAU/USD Setup</h3>
+              <p class="text-xs text-slate-400">Record your demo trade idea to build consistency.</p>
+            </div>
+
+            <form id="journal-form" onsubmit="addJournalEntry(event)" class="space-y-3.5">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Direction</label>
+                  <select id="j-direction" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-sm text-white focus:border-gold-400 focus:outline-none">
+                    <option value="BUY">BUY (Long)</option>
+                    <option value="SELL">SELL (Short)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Demo Outcome</label>
+                  <select id="j-outcome" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-sm text-white focus:border-gold-400 focus:outline-none">
+                    <option value="WIN">Win (Target Hit)</option>
+                    <option value="LOSS">Loss (SL Hit)</option>
+                    <option value="BE">Breakeven</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Setup Strategy / Pattern</label>
+                <input type="text" id="j-setup" required placeholder="e.g., 4H Support Bounce + Bullish Engulfing" class="w-full px-3 py-2.5 rounded-xl bg-navy-950 border border-slate-700 text-sm text-white focus:border-gold-400 focus:outline-none">
+              </div>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Sample Entry</label>
+                  <input type="number" step="0.01" id="j-entry" required placeholder="2640.00" class="w-full px-2.5 py-2 rounded-xl bg-navy-950 border border-slate-700 text-xs font-mono text-white focus:border-gold-400 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-rose-400 mb-1">Stop Loss</label>
+                  <input type="number" step="0.01" id="j-sl" required placeholder="2632.00" class="w-full px-2.5 py-2 rounded-xl bg-navy-950 border border-slate-700 text-xs font-mono text-white focus:border-gold-400 focus:outline-none">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-emerald-400 mb-1">Take Profit</label>
+                  <input type="number" step="0.01" id="j-tp" required placeholder="2658.00" class="w-full px-2.5 py-2 rounded-xl bg-navy-950 border border-slate-700 text-xs font-mono text-white focus:border-gold-400 focus:outline-none">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Emotion & Lesson Learned</label>
+                <textarea id="j-notes" rows="2" placeholder="Did I wait for candle confirmation? Was I calm?" class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-slate-700 text-xs text-white focus:border-gold-400 focus:outline-none"></textarea>
+              </div>
+
+              <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Save Demo Entry</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Entries List -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+              <div>
+                <h3 class="text-lg font-bold text-white">Practice Log History</h3>
+                <p class="text-xs text-slate-400">Your recorded XAU/USD demo setups</p>
+              </div>
+              <button onclick="seedSampleJournal()" class="text-xs px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-gold-400 border border-gold-500/30 transition">
+                + Load Sample Entries
+              </button>
+            </div>
+
+            <div id="journal-list" class="space-y-3 flex-1 overflow-y-auto max-h-[460px] pr-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- VIEW 5: RISK CALCULATOR & PSYCHOLOGY                      -->
+      <!-- ========================================================= -->
+      <section id="view-risk" class="tab-view space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          
+          <!-- Left: XAU/USD Risk-Awareness Calculator -->
+          <div class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+            <div class="border-b border-slate-800 pb-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-white">XAU/USD Risk-Awareness Calculator</h2>
+                <span class="px-2.5 py-1 rounded text-[11px] font-mono bg-gold-500/15 text-gold-300">1 STD LOT = 100 OZ</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">
+                Calculate the exact position size so a Stop-Loss hit never hurts your demo account. In Gold, a $1.00 price move equals $100 on 1.00 lot (or $1 on 0.01 micro lot).
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              <!-- Demo Account Balance -->
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="risk-balance" class="text-slate-300 font-medium">Demo Account Balance (USD)</label>
+                  <span class="text-slate-500 font-mono">Practice Capital</span>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-3 text-slate-400 font-mono text-sm">$</span>
+                  <input type="number" id="risk-balance" value="5000" min="100" step="100" oninput="calculateGoldRisk()" class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-400 focus:outline-none font-mono text-white text-sm">
+                </div>
+              </div>
+
+              <!-- Risk Percentage Slider -->
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="risk-percent" class="text-slate-300 font-medium">Risk Per Trade (%)</label>
+                  <span id="risk-percent-display" class="font-mono font-bold text-emerald-400">1.0% (Recommended Safe Zone)</span>
+                </div>
+                <input type="range" id="risk-percent" min="0.5" max="5" step="0.5" value="1" oninput="calculateGoldRisk()" class="w-full">
+                <div class="flex justify-between text-[10px] text-slate-500 font-mono mt-1">
+                  <span>0.5% (Conservative)</span>
+                  <span>1.0% - 2.0% (Standard)</span>
+                  <span>5.0% (High Risk)</span>
+                </div>
+              </div>
+
+              <!-- Stop Loss Distance in Dollars ($ move in Gold) -->
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <label for="risk-sl-dollars" class="text-slate-300 font-medium">Stop-Loss Distance in Gold Price ($ Move)</label>
+                  <span id="risk-sl-pips-hint" class="text-slate-400 font-mono">= 50 Pips / 500 Points</span>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-3 text-slate-400 font-mono text-sm">$</span>
+                  <input type="number" id="risk-sl-dollars" value="5.00" min="0.5" step="0.5" oninput="calculateGoldRisk()" class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-navy-950 border border-slate-700 focus:border-gold-400 focus:outline-none font-mono text-white text-sm">
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">Example: Entry at $2,650.00 and Stop-Loss at $2,645.00 = $5.00 SL distance.</p>
+              </div>
+            </div>
+
+            <!-- Warning Banner if Risk > 2% -->
+            <div id="risk-warning-box" class="hidden p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 flex items-start gap-2.5">
+              <i data-lucide="alert-triangle" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5"></i>
+              <div class="text-xs text-rose-200 leading-relaxed">
+                <strong>High Risk Warning:</strong> Risking more than 2% on a single XAU/USD trade can lead to rapid account drawdown during normal Gold volatility spikes. Consider lowering risk to 1%.
+              </div>
+            </div>
+
+            <!-- Output Results Box -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div class="p-4 rounded-xl bg-navy-950 border border-gold-500/30 text-center">
+                <div class="text-[11px] text-slate-400 uppercase">Suggested Lot Size</div>
+                <div id="out-lot-size" class="text-2xl font-extrabold font-mono text-gold-400 mt-1">0.10</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Standard Lots</div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-navy-950 border border-slate-800 text-center">
+                <div class="text-[11px] text-slate-400 uppercase">Max Demo Risk ($)</div>
+                <div id="out-dollar-risk" class="text-2xl font-extrabold font-mono text-rose-400 mt-1">$50.00</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">If Stop-Loss hits</div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-navy-950 border border-slate-800 text-center">
+                <div class="text-[11px] text-slate-400 uppercase">1:2 Reward Target</div>
+                <div id="out-reward-target" class="text-2xl font-extrabold font-mono text-emerald-400 mt-1">+$100.00</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Healthy Risk/Reward</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Trading Psychology & Pre-Trade Discipline Checklist -->
+          <div class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+            <div class="space-y-4">
+              <div class="border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                  <i data-lucide="brain" class="w-5 h-5 text-gold-400"></i>
+                  <span>Discipline & Anti-FOMO Guard</span>
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">Complete this mental checklist before placing any demo trade.</p>
+              </div>
+
+              <div class="space-y-2.5" id="psych-checklist">
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-navy-950 border border-slate-800 cursor-pointer hover:border-gold-500/40 transition">
+                  <input type="checkbox" onchange="updatePsychScore()" class="psych-check mt-0.5 w-4 h-4 accent-amber-400 rounded">
+                  <span class="text-xs text-slate-300 leading-relaxed">
+                    <strong class="text-white">No Chasing Candles:</strong> I am entering at a planned Support/Resistance zone, not chasing a giant green/red spike.
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-navy-950 border border-slate-800 cursor-pointer hover:border-gold-500/40 transition">
+                  <input type="checkbox" onchange="updatePsychScore()" class="psych-check mt-0.5 w-4 h-4 accent-amber-400 rounded">
+                  <span class="text-xs text-slate-300 leading-relaxed">
+                    <strong class="text-white">Hard Stop-Loss Placed:</strong> I know the exact price where my setup is invalidated and have set a Stop Loss.
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-navy-950 border border-slate-800 cursor-pointer hover:border-gold-500/40 transition">
+                  <input type="checkbox" onchange="updatePsychScore()" class="psych-check mt-0.5 w-4 h-4 accent-amber-400 rounded">
+                  <span class="text-xs text-slate-300 leading-relaxed">
+                    <strong class="text-white">Calm Emotional State:</strong> I am not trying to "win back" a previous demo loss (zero revenge trading).
+                  </span>
+                </label>
+
+                <label class="flex items-start gap-3 p-3 rounded-xl bg-navy-950 border border-slate-800 cursor-pointer hover:border-gold-500/40 transition">
+                  <input type="checkbox" onchange="updatePsychScore()" class="psych-check mt-0.5 w-4 h-4 accent-amber-400 rounded">
+                  <span class="text-xs text-slate-300 leading-relaxed">
+                    <strong class="text-white">News Calendar Checked:</strong> I am aware of upcoming high-impact USD news (CPI, NFP, FOMC).
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Readiness Status -->
+            <div id="psych-status-box" class="p-4 rounded-xl bg-navy-950 border border-slate-800 text-center">
+              <div class="text-xs text-slate-400">Discipline Readiness</div>
+              <div id="psych-status-text" class="text-sm font-bold text-amber-400 mt-1">0 / 4 Checks Completed — Pause & Review</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Golden Psychology Rules -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-bold text-gold-400 uppercase mb-1">Rule #1: Survival First</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Your primary job as a beginner is protecting your capital. Small losses are normal business expenses; big losses come from removing Stop Losses.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-bold text-gold-400 uppercase mb-1">Rule #2: Let Gold Come to You</div>
+            <p class="text-xs text-slate-300 leading-relaxed">XAU/USD rewards patience. Wait for price to reach your pre-marked key levels rather than clicking buy/sell out of boredom.</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-bold text-gold-400 uppercase mb-1">Rule #3: Probabilities, Not Certainties</div>
+            <p class="text-xs text-slate-300 leading-relaxed">Even A+ setups lose sometimes. Judge your success by whether you followed your rules, not by the outcome of a single trade.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-navy-950/95 backdrop-blur-lg border-t border-gold-500/20 z-30 px-2 py-1.5">
+    <div class="grid grid-cols-5 gap-1">
+      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-gold-400 bg-gold-500/10">
+        <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold mt-1">Home</span>
+      </button>
+      <button onclick="switchTab('ai-analysis')" data-nav="ai-analysis" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400">
+        <i data-lucide="cpu" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-1">AI Lab</span>
+      </button>
+      <button onclick="switchTab('academy')" data-nav="academy" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400">
+        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-1">Learn</span>
+      </button>
+      <button onclick="switchTab('journal')" data-nav="journal" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400">
+        <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-1">Journal</span>
+      </button>
+      <button onclick="switchTab('risk')" data-nav="risk" class="mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400">
+        <i data-lucide="shield-check" class="w-5 h-5"></i>
+        <span class="text-[10px] font-medium mt-1">Risk</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <script>
+    // =========================================================================
+    // 1. STATE & SAMPLE DATA DEFINITIONS (Strictly Educational)
+    // =========================================================================
+    const SAMPLE_CHART_DATA = {
+      '1H': {
+        resistance: 2665.00,
+        support: 2625.00,
+        trendLabel: 'Higher Highs (Bullish)',
+        trendDesc: 'Sample 1H structure bouncing cleanly off $2,625.00 support.',
+        atr: '$14.20',
+        candles: [
+          { o: 2628.0, h: 2632.5, l: 2624.0, c: 2626.5 },
+          { o: 2626.5, h: 2629.0, l: 2622.5, c: 2625.2 },
+          { o: 2625.2, h: 2633.0, l: 2624.8, c: 2631.8 },
+          { o: 2631.8, h: 2636.4, l: 2630.0, c: 2635.0 },
+          { o: 2635.0, h: 2637.2, l: 2631.5, c: 2632.4 },
+          { o: 2632.4, h: 2639.8, l: 2631.9, c: 2638.9 },
+          { o: 2638.9, h: 2644.0, l: 2637.5, c: 2642.5 },
+          { o: 2642.5, h: 2643.5, l: 2636.0, c: 2637.8 },
+          { o: 2637.8, h: 2641.0, l: 2635.5, c: 2640.2 },
+          { o: 2640.2, h: 2647.5, l: 2639.8, c: 2646.0 },
+          { o: 2646.0, h: 2651.2, l: 2644.5, c: 2649.8 },
+          { o: 2649.8, h: 2650.5, l: 2643.0, c: 2644.2 },
+          { o: 2644.2, h: 2648.0, l: 2642.8, c: 2647.1 },
+          { o: 2647.1, h: 2654.6, l: 2646.5, c: 2653.4 },
+          { o: 2653.4, h: 2658.0, l: 2651.0, c: 2656.5 },
+          { o: 2656.5, h: 2657.2, l: 2649.5, c: 2650.8 },
+          { o: 2650.8, h: 2653.5, l: 2647.0, c: 2648.5 },
+          { o: 2648.5, h: 2656.2, l: 2645.1, c: 2654.8 },
+          { o: 2654.8, h: 2661.5, l: 2653.9, c: 2660.2 },
+          { o: 2660.2, h: 2664.8, l: 2658.0, c: 2663.1 }
+        ]
+      },
+      '4H': {
+        resistance: 2685.00,
+        support: 2610.00,
+        trendLabel: 'Uptrend Channel',
+        trendDesc: 'Sample 4H swing structure respecting ascending moving average.',
+        atr: '$24.50',
+        candles: [
+          { o: 2605.0, h: 2615.0, l: 2601.0, c: 2612.5 },
+          { o: 2612.5, h: 2624.0, l: 2610.0, c: 2621.0 },
+          { o: 2621.0, h: 2625.5, l: 2614.0, c: 2616.2 },
+          { o: 2616.2, h: 2632.0, l: 2615.5, c: 2629.8 },
+          { o: 2629.8, h: 2641.5, l: 2628.0, c: 2639.0 },
+          { o: 2639.0, h: 2640.0, l: 2626.5, c: 2628.4 },
+          { o: 2628.4, h: 2636.0, l: 2625.0, c: 2634.5 },
+          { o: 2634.5, h: 2648.0, l: 2633.0, c: 2646.2 },
+          { o: 2646.2, h: 2655.0, l: 2644.0, c: 2652.0 },
+          { o: 2652.0, h: 2653.5, l: 2639.0, c: 2641.5 },
+          { o: 2641.5, h: 2651.0, l: 2640.2, c: 2649.8 },
+          { o: 2649.8, h: 2664.0, l: 2648.5, c: 2661.5 },
+          { o: 2661.5, h: 2672.0, l: 2659.0, c: 2669.4 },
+          { o: 2669.4, h: 2670.5, l: 2656.0, c: 2658.2 },
+          { o: 2658.2, h: 2668.0, l: 2657.0, c: 2666.5 },
+          { o: 2666.5, h: 2679.5, l: 2665.0, c: 2677.8 },
+          { o: 2677.8, h: 2684.5, l: 2674.0, c: 2681.2 }
+        ]
+      },
+      '1D': {
+        resistance: 2710.00,
+        support: 2580.00,
+        trendLabel: 'Macro Bullish Expansion',
+        trendDesc: 'Sample Daily chart showing institutional accumulation above $2,580.',
+        atr: '$34.80',
+        candles: [
+          { o: 2565.0, h: 2585.0, l: 2560.0, c: 2581.0 },
+          { o: 2581.0, h: 2598.0, l: 2576.0, c: 2594.5 },
+          { o: 2594.5, h: 2602.0, l: 2582.0, c: 2585.0 },
+          { o: 2585.0, h: 2612.0, l: 2583.5, c: 2609.0 },
+          { o: 2609.0, h: 2628.0, l: 2605.0, c: 2624.5 },
+          { o: 2624.5, h: 2630.0, l: 2611.0, c: 2615.0 },
+          { o: 2615.0, h: 2642.0, l: 2614.0, c: 2639.5 },
+          { o: 2639.5, h: 2658.0, l: 2635.0, c: 2654.0 },
+          { o: 2654.0, h: 2660.0, l: 2638.0, c: 2642.0 },
+          { o: 2642.0, h: 2669.0, l: 2640.0, c: 2665.5 },
+          { o: 2665.5, h: 2688.0, l: 2662.0, c: 2684.0 },
+          { o: 2684.0, h: 2695.0, l: 2672.0, c: 2676.5 },
+          { o: 2676.5, h: 2704.0, l: 2675.0, c: 2701.2 }
+        ]
+      }
+    };
+
+    let currentTimeframe = '1H';
+    let showSRZones = true;
+    let hoveredCandleIndex = null;
+
+    // =========================================================================
+    // 2. NAVIGATION & TOAST SYSTEM
+    // =========================================================================
+    const TAB_TITLES = {
+      'dashboard': 'Dashboard Overview',
+      'ai-analysis': 'AI Gold Scenario Explorer',
+      'academy': 'Academy & Candlestick Lab',
+      'journal': 'Demo Journal & Performance Tracker',
+      'risk': 'Risk-Awareness & Psychology'
+    };
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(`view-${tabId}`);
+      if (target) target.classList.add('active');
+
+      const titleEl = document.getElementById('desktop-page-title');
+      if (titleEl && TAB_TITLES[tabId]) titleEl.textContent = TAB_TITLES[tabId];
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabId) {
+          btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-medium transition-all text-left bg-gold-500/15 text-gold-400 border border-gold-500/30';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-medium transition-all text-left text-slate-400 hover:text-white hover:bg-navy-800/70';
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.dataset.nav === tabId) {
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-gold-400 bg-gold-500/15 font-semibold';
+        } else {
+          btn.className = 'mobile-nav-btn flex flex-col items-center justify-center py-2 px-1 rounded-xl text-slate-400 font-medium';
+        }
+      });
+
+      if (tabId === 'dashboard') {
+        setTimeout(drawGoldChart, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(message, type = 'gold') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
+        : type === 'warning'
+        ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+        : 'bg-navy-900/95 border-gold-500/40 text-gold-200';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs font-medium flex items-center justify-between gap-3 transition-all duration-300 ${colors}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 3. INTERACTIVE HTML5 CANVAS CANDLESTICK CHART
+    // =========================================================================
+    function setChartTimeframe(tf) {
+      currentTimeframe = tf;
+      hoveredCandleIndex = null;
+
+      ['1H', '4H', '1D'].forEach(t => {
+        const btn = document.getElementById(`tf-${t}`);
+        if (t === tf) {
+          btn.className = 'tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition bg-gold-500 text-navy-950';
+        } else {
+          btn.className = 'tf-btn px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white';
+        }
+      });
+
+      const data = SAMPLE_CHART_DATA[tf];
+      document.getElementById('dash-trend-label').textContent = data.trendLabel;
+      document.getElementById('dash-trend-desc').textContent = data.trendDesc;
+      document.getElementById('dash-res-level').textContent = `$${data.resistance.toFixed(2)}`;
+      document.getElementById('dash-sup-level').textContent = `$${data.support.toFixed(2)}`;
+      document.getElementById('dash-atr-val').textContent = data.atr;
+
+      updateOhlcBar(data.candles.length - 1);
+      drawGoldChart();
+    }
+
+    function toggleChartZones() {
+      showSRZones = !showSRZones;
+      const btn = document.getElementById('btn-toggle-zones');
+      btn.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i><span>S/R Zones: ${showSRZones ? 'ON' : 'OFF'}</span>`;
+      lucide.createIcons();
+      drawGoldChart();
+    }
+
+    function updateOhlcBar(index) {
+      const candles = SAMPLE_CHART_DATA[currentTimeframe].candles;
+      const c = candles[index] || candles[candles.length - 1];
+      document.getElementById('ohlc-idx').textContent = `#${index + 1} (${currentTimeframe} Sample)`;
+      document.getElementById('ohlc-o').textContent = c.o.toFixed(2);
+      document.getElementById('ohlc-h').textContent = c.h.toFixed(2);
+      document.getElementById('ohlc-l').textContent = c.l.toFixed(2);
+      document.getElementById('ohlc-c').textContent = c.c.toFixed(2);
+    }
+
+    function drawGoldChart() {
+      const container = document.getElementById('chart-container');
+      const canvas = document.getElementById('goldChartCanvas');
+      if (!container || !canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      const padLeft = 16;
+      const padRight = 68;
+      const padTop = 24;
+      const padBottom = 28;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      ctx.fillStyle = '#060913';
+      ctx.fillRect(0, 0, width, height);
+
+      const tfData = SAMPLE_CHART_DATA[currentTimeframe];
+      const candles = tfData.candles;
+
+      let minPrice = Math.min(...candles.map(c => c.l), tfData.support);
+      let maxPrice = Math.max(...candles.map(c => c.h), tfData.resistance);
+      const buffer = (maxPrice - minPrice) * 0.12;
+      minPrice -= buffer;
+      maxPrice += buffer;
+
+      const priceToY = (p) => padTop + ((maxPrice - p) / (maxPrice - minPrice)) * plotH;
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'left';
+
+      const gridSteps = 5;
+      for (let i = 0; i <= gridSteps; i++) {
+        const price = minPrice + ((maxPrice - minPrice) / gridSteps) * i;
+        const y = priceToY(price);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+
+        ctx.fillText(price.toFixed(1), width - padRight + 8, y + 4);
+      }
+
+      if (showSRZones) {
+        const resY = priceToY(tfData.resistance);
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.10)';
+        ctx.fillRect(padLeft, resY - 8, plotW, 16);
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.65)';
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, resY);
+        ctx.lineTo(width - padRight, resY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fb7185';
+        ctx.font = 'bold 10px "Inter", sans-serif';
+        ctx.fillText(`SAMPLE RESISTANCE ($${tfData.resistance.toFixed(0)})`, padLeft + 8, resY - 11);
+
+        const supY = priceToY(tfData.support);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.10)';
+        ctx.fillRect(padLeft, supY - 8, plotW, 16);
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, supY);
+        ctx.lineTo(width - padRight, supY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#34d399';
+        ctx.fillText(`SAMPLE SUPPORT ($${tfData.support.toFixed(0)})`, padLeft + 8, supY + 18);
+      }
+
+      const stepX = plotW / candles.length;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      let ema = candles[0].c;
+      const k = 2 / (5 + 1);
+      candles.forEach((c, idx) => {
+        ema = c.c * k + ema * (1 - k);
+        const cx = padLeft + idx * stepX + stepX / 2;
+        const cy = priceToY(ema);
+        if (idx === 0) ctx.moveTo(cx, cy);
+        else ctx.lineTo(cx, cy);
+      });
+      ctx.stroke();
+
+      const candleWidth = Math.max(6, Math.min(22, stepX * 0.58));
+      candles.forEach((c, idx) => {
+        const cx = padLeft + idx * stepX + stepX / 2;
+        const isBull = c.c >= c.o;
+        const color = isBull ? '#10b981' : '#f43f5e';
+
+        if (hoveredCandleIndex === idx) {
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.08)';
+          ctx.fillRect(padLeft + idx * stepX, padTop, stepX, plotH);
+        }
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, priceToY(c.h));
+        ctx.lineTo(cx, priceToY(c.l));
+        ctx.stroke();
+
+        const yOpen = priceToY(c.o);
+        const yClose = priceToY(c.c);
+        const bodyTop = Math.min(yOpen, yClose);
+        const bodyHeight = Math.max(2, Math.abs(yClose - yOpen));
+
+        ctx.fillStyle = color;
+        ctx.fillRect(cx - candleWidth / 2, bodyTop, candleWidth, bodyHeight);
+      });
+
+      ctx.fillStyle = 'rgba(212, 175, 55, 0.14)';
+      ctx.font = 'bold 13px "JetBrains Mono", monospace';
+      ctx.fillText('GOLD AI • SAMPLE EDUCATIONAL DATA', padLeft + 10, height - 10);
+    }
+
+    function setupChartInteraction() {
+      const container = document.getElementById('chart-container');
+      if (!container) return;
+
+      const handlePointer = (clientX) => {
+        const rect = container.getBoundingClientRect();
+        const relX = clientX - rect.left - 16;
+        const plotW = rect.width - 16 - 68;
+        const candles = SAMPLE_CHART_DATA[currentTimeframe].candles;
+        if (relX >= 0 && relX <= plotW) {
+          const idx = Math.min(candles.length - 1, Math.max(0, Math.floor((relX / plotW) * candles.length)));
+          if (hoveredCandleIndex !== idx) {
+            hoveredCandleIndex = idx;
+            updateOhlcBar(idx);
+            drawGoldChart();
+          }
+        }
+      };
+
+      container.addEventListener('mousemove', (e) => handlePointer(e.clientX));
+      container.addEventListener('touchmove', (e) => {
+        if (e.touches.length > 0) handlePointer(e.touches[0].clientX);
+      }, { passive: true });
+      container.addEventListener('mouseleave', () => {
+        hoveredCandleIndex = null;
+        drawGoldChart();
+      });
+    }
+
+    // =========================================================================
+    // 4. AI GOLD SCENARIO EXPLORER
+    // =========================================================================
+    const PRESET_SCENARIOS = {
+      resistance_test: {
+        title: 'Scenario: Sample Resistance Breakout Test ($2,665.00)',
+        summary: 'In this sample scenario, XAU/USD has rallied from $2,625.00 into a major horizontal resistance zone near $2,665.00. Beginners often rush to buy right at resistance, whereas disciplined traders wait to see whether price breaks and holds above or rejects sharply.',
+        bullTrigger: 'A strong 1H or 4H candle body closing cleanly above $2,665.00, followed by a calm retest of $2,665.00 acting as new support.',
+        bullTargets: 'Zone 1: $2,678.00 (Prior Swing High) • Zone 2: $2,690.00 (Psychological Round Number)',
+        bullInvalidation: 'If price falls back below $2,658.00 after the breakout, it signals a "fakeout" (bull trap) and invalidates the bullish setup.',
+        bearTrigger: 'A long upper wick (Shooting Star) or Bearish Engulfing candle at $2,665.00 showing sellers absorbing buy orders.',
+        bearTargets: 'Zone 1: $2,645.00 (Mid-Range Pivot) • Zone 2: $2,625.00 (Major Sample Support)',
+        bearInvalidation: 'A decisive 1H candle close above $2,670.00 proves sellers failed to hold resistance and invalidates the bearish idea.'
+      },
+      support_bounce: {
+        title: 'Scenario: Sample Higher-Low Support Test ($2,625.00)',
+        summary: 'In this sample setup, Gold pulled back from $2,660.00 down to a prior demand zone at $2,625.00, which aligns with the 4H 20-EMA. Traders watch here to see if the uptrend structure remains intact.',
+        bullTrigger: 'A Bullish Pin Bar (Hammer) or Bullish Engulfing close above $2,630.00 confirming buyers are defending the $2,625.00 floor.',
+        bullTargets: 'Zone 1: $2,648.00 (Recent Lower High) • Zone 2: $2,665.00 (Range High)',
+        bullInvalidation: 'A clean 1H candle close below $2,618.00 breaks the higher-low sequence and invalidates the bullish bounce.',
+        bearTrigger: 'Heavy bearish momentum candles slicing through $2,625.00 with little lower wick, turning old support into new resistance.',
+        bearTargets: 'Zone 1: $2,610.00 (4H Swing Base) • Zone 2: $2,595.00 (Psychological Demand)',
+        bearInvalidation: 'Buyers quickly reclaiming $2,633.00 within 1–2 candles signals a liquidity sweep rather than a true breakdown.'
+      },
+      cpi_volatility: {
+        title: 'Scenario: High-Impact US CPI / Macro Release Volatility',
+        summary: 'During major US economic releases (like CPI or Fed rate decisions), XAU/USD spreads widen and $15–$30 candles can print in minutes. Trading the initial 60-second spike is gambling; waiting for post-news structure is education.',
+        bullTrigger: 'After initial spike settles (15–30 mins post-news), Gold holds above pre-news resistance ($2,650.00) with higher lows.',
+        bullTargets: 'Zone 1: $2,672.00 (News Spike High) • Zone 2: $2,688.00 (Measured Move)',
+        bullInvalidation: 'Full retracement back below the pre-news launch point ($2,642.00) invalidates post-news bullish continuation.',
+        bearTrigger: 'Initial upward spike immediately reverses (V-shape rejection) and closes below pre-news support at $2,640.00.',
+        bearTargets: 'Zone 1: $2,620.00 (Session Low) • Zone 2: $2,605.00 (Daily Demand)',
+        bearInvalidation: 'Price stabilizing back above $2,652.00 negates the bearish reversal.'
+      },
+      asian_range: {
+        title: 'Scenario: London Session Liquidity Sweep of Asian Range',
+        summary: 'Gold often trades quietly in a tight range during the Asian session (e.g., $2,638.00 – $2,646.00). At the London open, price frequently pokes above the Asian high to trigger early breakout buyers before reversing.',
+        bullTrigger: 'Price sweeps below the Asian low ($2,638.00), immediately snaps back inside the range, and breaks above $2,646.00.',
+        bullTargets: 'Zone 1: $2,658.00 (1x Asian Range Expansion) • Zone 2: $2,666.00',
+        bullInvalidation: 'Closing below the sweep wick low ($2,634.00) invalidates the bullish reversal.',
+        bearTrigger: 'Price pokes above Asian high ($2,646.00), prints a 15m/1H Shooting Star, and closes back below $2,644.00.',
+        bearTargets: 'Zone 1: $2,638.00 (Opposite Side of Asian Range) • Zone 2: $2,628.00',
+        bearInvalidation: 'Sustained acceptance above $2,650.00 shows genuine London trend expansion rather than a fakeout.'
+      }
+    };
+
+    function renderScenarioData(data) {
+      document.getElementById('ai-scenario-title').textContent = data.title;
+      document.getElementById('ai-scenario-summary').textContent = data.summary;
+      document.getElementById('ai-bull-trigger').textContent = data.bullTrigger;
+      document.getElementById('ai-bull-targets').textContent = data.bullTargets;
+      document.getElementById('ai-bull-invalidation').textContent = data.bullInvalidation;
+      document.getElementById('ai-bear-trigger').textContent = data.bearTrigger;
+      document.getElementById('ai-bear-targets').textContent = data.bearTargets;
+      document.getElementById('ai-bear-invalidation').textContent = data.bearInvalidation;
+    }
+
+    function runAiScenario(key) {
+      const scenario = PRESET_SCENARIOS[key];
+      if (!scenario) return;
+      renderScenarioData(scenario);
+      showToast('Loaded educational scenario breakdown.', 'gold');
+    }
+
+    async function handleCustomAiQuery() {
+      const inputEl = document.getElementById('ai-custom-prompt');
+      const query = inputEl.value.trim();
+      if (!query) {
+        showToast('Please enter a sample XAU/USD scenario or question first.', 'warning');
+        return;
+      }
+
+      const loadingEl = document.getElementById('ai-loading');
+      const outputEl = document.getElementById('ai-output-area');
+      loadingEl.classList.remove('hidden');
+      outputEl.classList.add('opacity-40');
+
+      try {
+        const apiKey = "";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const systemPrompt = `You are GOLD AI, a friendly, beginner-focused XAU/USD (Gold) trading education assistant. 
+Analyze the user's sample Gold scenario objectively. Never give financial advice or promise profits. Clearly treat all numbers as sample educational levels.
+Return valid JSON matching this exact schema:
+{
+  "title": "Scenario: ...",
+  "summary": "2-3 sentence beginner-friendly overview",
+  "bullTrigger": "What confirmation buyers look for",
+  "bullTargets": "Sample educational resistance zones",
+  "bullInvalidation": "Price action that proves bullish scenario wrong",
+  "bearTrigger": "What confirmation sellers look for",
+  "bearTargets": "Sample educational support zones",
+  "bearInvalidation": "Price action that proves bearish scenario wrong"
+}`;
+
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: `Educational XAUUSD scenario query: ${query}` }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: { responseMimeType: "application/json" }
+          })
+        });
+
+        if (!response.ok) throw new Error('Offline/Local mode active');
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        const parsed = JSON.parse(rawText);
+        renderScenarioData(parsed);
+        showToast('AI Educational Scenario generated!', 'success');
+      } catch (err) {
+        const priceMatch = query.match(/2\d{3}(\.\d+)?/);
+        const basePrice = priceMatch ? parseFloat(priceMatch[0]) : 2650.00;
+        const resLevel = (basePrice + 15).toFixed(2);
+        const supLevel = (basePrice - 15).toFixed(2);
+
+        renderScenarioData({
+          title: `Custom Study: "${query.slice(0, 55)}${query.length > 55 ? '...' : ''}"`,
+          summary: `Using sample reference price $${basePrice.toFixed(2)}, a disciplined XAU/USD student maps out both sides of the market before acting. Instead of guessing direction, observe how price reacts at sample resistance ($${resLevel}) and sample support ($${supLevel}).`,
+          bullTrigger: `A clean 1H candle close above $${resLevel} with strong body momentum and a calm retest holding above $${basePrice.toFixed(2)}.`,
+          bullTargets: `Sample Zone 1: $${(basePrice + 28).toFixed(2)} • Sample Zone 2: $${(basePrice + 42).toFixed(2)}`,
+          bullInvalidation: `A sharp drop back below $${(basePrice - 5).toFixed(2)} signals weak buyer follow-through and invalidates the bullish idea.`,
+          bearTrigger: `Rejection wicks (Shooting Star) near $${resLevel} or a bearish breakdown closing below $${supLevel}.`,
+          bearTargets: `Sample Zone 1: $${(basePrice - 28).toFixed(2)} • Sample Zone 2: $${(basePrice - 40).toFixed(2)}`,
+          bearInvalidation: `A strong candle close above $${(basePrice + 20).toFixed(2)} invalidates the bearish scenario.`
+        });
+        showToast('Generated structured offline educational breakdown.', 'gold');
+      } finally {
+        loadingEl.classList.add('hidden');
+        outputEl.classList.remove('opacity-40');
+      }
+    }
+
+    // =========================================================================
+    // 5. ACADEMY & INTERACTIVE CANDLESTICK LAB
+    // =========================================================================
+    const LESSONS = [
+      {
+        id: 'l1',
+        level: 'Level 1 • Beginner',
+        title: 'Understanding XAU/USD Pips, Points & Contract Size',
+        summary: 'Learn how Gold price movements translate into dollars and why lot sizing matters.',
+        content: `
+          <p><strong>What is XAU/USD?</strong> <code>XAU</code> is the global currency code for 1 troy ounce of Gold, and <code>USD</code> is the US Dollar. When XAU/USD reads <strong>2650.00</strong> (sample), it means 1 ounce of Gold costs $2,650.00.</p>
+          <p><strong>How Pips & Points Work in Gold:</strong> Most brokers quote Gold to two decimal places (e.g., 2650.00 to 2651.00). A <strong>$1.00 move</strong> in Gold price is commonly referred to as <strong>10 pips (or 100 points)</strong>.</p>
+          <div class="p-3.5 rounded-xl bg-navy-950 border border-slate-800 font-mono text-xs space-y-1">
+            <div class="text-gold-400 font-bold">Lot Size Cheat Sheet (Per $1.00 Gold Move):</div>
+            <div>• 0.01 Lot (Micro) = $1.00 profit/loss per $1 move</div>
+            <div>• 0.10 Lot (Mini)  = $10.00 profit/loss per $1 move</div>
+            <div>• 1.00 Lot (Std)   = $100.00 profit/loss per $1 move</div>
+          </div>
+          <p><strong>Key Beginner Takeaway:</strong> Because Gold regularly moves $15–$30 in a single day, beginners should stick to <strong>0.01 micro lots</strong> on a demo account while learning.</p>
+        `
+      },
+      {
+        id: 'l2',
+        level: 'Level 2 • Foundation',
+        title: 'Market Structure: Trends, Higher Highs & Pullbacks',
+        summary: 'How to read whether Gold is trending up, trending down, or ranging sideways.',
+        content: `
+          <p>Before looking at indicators, professional XAU/USD traders read raw <strong>Market Structure</strong> on the 4H and 1H charts:</p>
+          <ul class="list-disc pl-5 space-y-1.5">
+            <li><strong class="text-emerald-400">Uptrend (Bullish):</strong> Price forms a series of <em>Higher Highs (HH)</em> and <em>Higher Lows (HL)</em>. Traders look for buying opportunities near Higher Lows, not at the very top.</li>
+            <li><strong class="text-rose-400">Downtrend (Bearish):</strong> Price forms <em>Lower Lows (LL)</em> and <em>Lower Highs (LH)</em>.</li>
+            <li><strong class="text-amber-400">Consolidation (Range):</strong> Price bounces horizontally between clear Support and Resistance walls.</li>
+          </ul>
+          <p><strong>Break of Structure (BOS):</strong> When an uptrend suddenly drops below its previous Higher Low, it warns traders that the trend may be shifting.</p>
+        `
+      },
+      {
+        id: 'l3',
+        level: 'Level 3 • Intermediate',
+        title: 'Support, Resistance & Psychological Round Numbers',
+        summary: 'Why Gold reacts strongly at $2,600, $2,650, and prior swing highs/lows.',
+        content: `
+          <p><strong>Support</strong> is a price floor where buying interest historically overwhelmed selling pressure. <strong>Resistance</strong> is a price ceiling where sellers stepped in.</p>
+          <p><strong>Why Zones Beat Thin Lines:</strong> Gold is volatile and often wicks slightly past exact prices. Always draw Support and Resistance as <em>zones</em> (e.g., $2,623 – $2,627) rather than a single razor-thin line.</p>
+          <p><strong>Psychological Levels:</strong> Institutional banks place massive orders around round numbers ending in <code>00</code> or <code>50</code> (like $2,600.00 or $2,650.00). Expect extra volatility and fakeouts around these numbers!</p>
+        `
+      },
+      {
+        id: 'l4',
+        level: 'Level 4 • Advanced Discipline',
+        title: 'Risk-to-Reward Ratio (1:2 & 1:3) & Asymmetric Math',
+        summary: 'How you can lose 50% of your demo trades and still grow steadily.',
+        content: `
+          <p>Beginners think they need to win 90% of their trades to succeed. In reality, professional traders rely on <strong>Asymmetric Risk-to-Reward (R:R)</strong>.</p>
+          <div class="p-3.5 rounded-xl bg-navy-950 border border-slate-800 text-xs space-y-1.5">
+            <div class="text-gold-400 font-bold">Example Over 10 Demo Trades (Risking $50 per trade):</div>
+            <div>• 5 Losses × -$50 = <span class="text-rose-400">-$250</span></div>
+            <div>• 5 Wins (at 1:2 R:R, +$100 each) = <span class="text-emerald-400">+$500</span></div>
+            <div class="font-bold text-white pt-1 border-t border-slate-800">Net Demo Result: +$250 with only a 50% win rate!</div>
+          </div>
+          <p>Never enter a practice setup where your Stop Loss is wider than your realistic Take Profit target.</p>
+        `
+      }
+    ];
+
+    let completedLessons = JSON.parse(localStorage.getItem('goldai_completed_lessons') || '[]');
+    let activeLessonId = 'l1';
+
+    function switchAcademySub(sub) {
+      ['curriculum', 'candlesticks', 'news'].forEach(s => {
+        document.getElementById(`acad-sub-${s}`).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById(`acad-btn-${s}`);
+        if (s === sub) {
+          btn.className = 'acad-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gold-500 text-navy-950 transition';
+        } else {
+          btn.className = 'acad-sub-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 text-slate-300 hover:text-white border border-slate-700 transition';
+        }
+      });
+    }
+
+    function renderCurriculum() {
+      const grid = document.getElementById('curriculum-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      LESSONS.forEach(lesson => {
+        const isDone = completedLessons.includes(lesson.id);
+        const isActive = activeLessonId === lesson.id;
+        const card = document.createElement('button');
+        card.onclick = () => selectLesson(lesson.id);
+        card.className = `p-4 rounded-xl text-left border transition flex flex-col justify-between ${
+          isActive
+            ? 'bg-gold-500/10 border-gold-400'
+            : 'bg-navy-950/90 border-slate-800 hover:border-slate-700'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[10px] font-mono uppercase text-gold-400">${lesson.level}</span>
+              ${isDone
+                ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">COMPLETED</span>'
+                : '<span class="text-[10px] text-slate-500">Unread</span>'}
+            </div>
+            <h4 class="font-bold text-white text-sm">${lesson.title}</h4>
+            <p class="text-xs text-slate-400 mt-1">${lesson.summary}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('lesson-progress-text').textContent = `${completedLessons.length} / ${LESSONS.length} Completed`;
+      renderActiveLesson();
+    }
+
+    function selectLesson(id) {
+      activeLessonId = id;
+      renderCurriculum();
+    }
+
+    function renderActiveLesson() {
+      const lesson = LESSONS.find(l => l.id === activeLessonId) || LESSONS[0];
+      const isDone = completedLessons.includes(lesson.id);
+      document.getElementById('reader-level').textContent = lesson.level;
+      document.getElementById('reader-title').textContent = lesson.title;
+      document.getElementById('reader-body').innerHTML = lesson.content;
+
+      const btn = document.getElementById('reader-complete-btn');
+      if (isDone) {
+        btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i><span>Completed ✓</span>`;
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-navy-950 transition flex items-center gap-1.5';
+      } else {
+        btn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i><span>Mark Lesson Complete</span>`;
+        btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition flex items-center gap-1.5';
+      }
+      lucide.createIcons();
+    }
+
+    function toggleLessonComplete() {
+      if (completedLessons.includes(activeLessonId)) {
+        completedLessons = completedLessons.filter(id => id !== activeLessonId);
+      } else {
+        completedLessons.push(activeLessonId);
+        showToast('Lesson marked complete! Keep building your knowledge.', 'success');
+      }
+      localStorage.setItem('goldai_completed_lessons', JSON.stringify(completedLessons));
+      renderCurriculum();
+    }
+
+    const CANDLE_PATTERNS = {
+      bullish_engulfing: {
+        title: 'Bullish Engulfing Pattern',
+        subtitle: 'Strong Buyer Takeover at Support',
+        bias: 'BULLISH REVERSAL SIGNAL',
+        biasClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        psychology: 'A small red (bearish) candle is completely swallowed by a large green (bullish) candle. This tells us sellers tried to push Gold lower, but strong institutional buyers stepped in and overwhelmed all selling pressure.',
+        location: 'At a major Support zone or higher-timeframe Demand level after a pullback.',
+        mistake: 'Trading engulfing candles in the middle of a choppy range without waiting for candle close.',
+        svg: `<svg viewBox="0 0 160 150" class="w-full h-full">
+          <line x1="55" y1="45" x2="55" y2="115" stroke="#f43f5e" stroke-width="3"/>
+          <rect x="43" y="60" width="24" height="40" rx="3" fill="#f43f5e"/>
+          <line x1="105" y1="25" x2="105" y2="130" stroke="#10b981" stroke-width="3"/>
+          <rect x="91" y="38" width="28" height="76" rx="3" fill="#10b981"/>
+        </svg>`
+      },
+      hammer: {
+        title: 'Bullish Pin Bar (Hammer)',
+        subtitle: 'Aggressive Rejection of Lower Prices',
+        bias: 'BULLISH REJECTION SIGNAL',
+        biasClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        psychology: 'Price dropped sharply during the session, creating a long lower wick (at least 2x the body size), before buyers aggressively pushed price back up near the open/high. Sellers failed to hold the breakdown.',
+        location: 'Sweeping just below a known Support zone or psychological round number.',
+        mistake: 'Entering before the candle actually closes—a hammer can turn into a giant red candle in the final minutes!',
+        svg: `<svg viewBox="0 0 160 150" class="w-full h-full">
+          <line x1="80" y1="28" x2="80" y2="132" stroke="#10b981" stroke-width="3.5"/>
+          <rect x="64" y="34" width="32" height="24" rx="3" fill="#10b981"/>
+          <text x="80" y="146" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">Long Lower Wick = Buyer Defense</text>
+        </svg>`
+      },
+      shooting_star: {
+        title: 'Shooting Star (Bearish Pin Bar)',
+        subtitle: 'Upper Wick Rejection at Resistance',
+        bias: 'BEARISH REJECTION SIGNAL',
+        biasClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+        psychology: 'Buyers attempted to break Gold higher, creating a long upper wick, but heavy selling pressure slammed price back down near the lows. Breakout buyers are now trapped.',
+        location: 'At a major Resistance ceiling or after an extended upward rally.',
+        mistake: 'Shorting a Shooting Star blindly without placing a Stop Loss just above the wick tip.',
+        svg: `<svg viewBox="0 0 160 150" class="w-full h-full">
+          <line x1="80" y1="18" x2="80" y2="122" stroke="#f43f5e" stroke-width="3.5"/>
+          <rect x="64" y="92" width="32" height="24" rx="3" fill="#f43f5e"/>
+          <text x="80" y="142" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">Long Upper Wick = Seller Supply</text>
+        </svg>`
+      },
+      doji: {
+        title: 'Indecision Doji Candle',
+        subtitle: 'Equilibrium Between Bulls & Bears',
+        bias: 'NEUTRAL / PAUSE SIGNAL',
+        biasClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        psychology: 'Open and Close prices are virtually identical, leaving a cross-like shape. Neither buyers nor sellers won the session. Often appears right before high-impact USD news or at turning points.',
+        location: 'After a strong trend move, warning that momentum is stalling.',
+        mistake: 'Treating a Doji by itself as a buy or sell signal—always wait for the NEXT candle to confirm direction.',
+        svg: `<svg viewBox="0 0 160 150" class="w-full h-full">
+          <line x1="80" y1="25" x2="80" y2="125" stroke="#fbbf24" stroke-width="3"/>
+          <rect x="62" y="73" width="36" height="4" rx="2" fill="#fbbf24"/>
+          <text x="80" y="142" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">Open ≈ Close (Market Indecision)</text>
+        </svg>`
+      },
+      morning_star: {
+        title: 'Morning Star (3-Candle Reversal)',
+        subtitle: 'Gradual Shift from Selling to Buying',
+        bias: 'BULLISH 3-CANDLE REVERSAL',
+        biasClass: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+        psychology: 'Candle 1 shows strong selling; Candle 2 is a small-bodied pause (indecision); Candle 3 is a strong green candle pushing deep into Candle 1’s body, confirming a momentum shift.',
+        location: 'At major 4H or Daily Support zones.',
+        mistake: 'Forgetting to check higher-timeframe resistance overhead before entering.',
+        svg: `<svg viewBox="0 0 180 150" class="w-full h-full">
+          <line x1="42" y1="25" x2="42" y2="105" stroke="#f43f5e" stroke-width="2.5"/>
+          <rect x="32" y="34" width="20" height="60" rx="2" fill="#f43f5e"/>
+          <line x1="90" y1="92" x2="90" y2="132" stroke="#fbbf24" stroke-width="2.5"/>
+          <rect x="81" y="104" width="18" height="14" rx="2" fill="#fbbf24"/>
+          <line x1="138" y1="28" x2="138" y2="112" stroke="#10b981" stroke-width="2.5"/>
+          <rect x="128" y="38" width="20" height="62" rx="2" fill="#10b981"/>
+        </svg>`
+      }
+    };
+
+    function selectCandlePattern(key) {
+      const pat = CANDLE_PATTERNS[key];
+      if (!pat) return;
+
+      document.querySelectorAll('.pat-btn').forEach(btn => {
+        if (btn.id === `pat-${key}`) {
+          btn.className = 'pat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-gold-500 text-navy-950 transition';
+        } else {
+          btn.className = 'pat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-800 text-slate-300 border border-slate-700 transition';
+        }
+      });
+
+      document.getElementById('candle-svg-container').innerHTML = pat.svg;
+      const badge = document.getElementById('candle-bias-badge');
+      badge.textContent = pat.bias;
+      badge.className = `mt-3 px-3 py-1 rounded-full text-xs font-mono font-bold border ${pat.biasClass}`;
+
+      document.getElementById('candle-title').textContent = pat.title;
+      document.getElementById('candle-subtitle').textContent = pat.subtitle;
+      document.getElementById('candle-psychology').textContent = pat.psychology;
+      document.getElementById('candle-location').textContent = pat.location;
+      document.getElementById('candle-mistake').textContent = pat.mistake;
+    }
+
+    // =========================================================================
+    // 6. DEMO TRADING JOURNAL & PERFORMANCE TRACKER
+    // =========================================================================
+    let journalEntries = JSON.parse(localStorage.getItem('goldai_journal_entries') || '[]');
+
+    function saveJournal() {
+      localStorage.setItem('goldai_journal_entries', JSON.stringify(journalEntries));
+      renderJournal();
+    }
+
+    function addJournalEntry(e) {
+      e.preventDefault();
+      const direction = document.getElementById('j-direction').value;
+      const outcome = document.getElementById('j-outcome').value;
+      const setup = document.getElementById('j-setup').value.trim();
+      const entry = parseFloat(document.getElementById('j-entry').value);
+      const sl = parseFloat(document.getElementById('j-sl').value);
+      const tp = parseFloat(document.getElementById('j-tp').value);
+      const notes = document.getElementById('j-notes').value.trim();
+
+      const newEntry = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        direction,
+        outcome,
+        setup,
+        entry,
+        sl,
+        tp,
+        notes: notes || 'Followed demo plan calmly.'
+      };
+
+      journalEntries.unshift(newEntry);
+      saveJournal();
+      document.getElementById('journal-form').reset();
+      showToast('Practice setup saved to Demo Journal!', 'success');
+    }
+
+    function deleteJournalEntry(id) {
+      journalEntries = journalEntries.filter(item => item.id !== id);
+      saveJournal();
+      showToast('Demo entry removed.', 'gold');
+    }
+
+    function seedSampleJournal() {
+      const samples = [
+        {
+          id: Date.now() + 1,
+          date: 'Sample #1',
+          direction: 'BUY',
+          outcome: 'WIN',
+          setup: '4H Support Bounce ($2,625) + Bullish Engulfing',
+          entry: 2628.50,
+          sl: 2621.00,
+          tp: 2645.00,
+          notes: 'Waited patiently for 1H candle close above support before entering demo position.'
+        },
+        {
+          id: Date.now() + 2,
+          date: 'Sample #2',
+          direction: 'SELL',
+          outcome: 'LOSS',
+          setup: 'Resistance Rejection at $2,665',
+          entry: 2663.00,
+          sl: 2669.00,
+          tp: 2648.00,
+          notes: 'Stop loss hit cleanly during London momentum. Accepted 1% demo loss without revenge trading.'
+        },
+        {
+          id: Date.now() + 3,
+          date: 'Sample #3',
+          direction: 'BUY',
+          outcome: 'WIN',
+          setup: 'Break & Retest of $2,665 Resistance',
+          entry: 2666.00,
+          sl: 2659.00,
+          tp: 2680.00,
+          notes: 'Followed the bullish breakout scenario after retest held.'
+        }
+      ];
+      journalEntries = [...samples, ...journalEntries];
+      saveJournal();
+      showToast('Loaded 3 sample educational journal entries!', 'gold');
+    }
+
+    function renderJournal() {
+      const total = journalEntries.length;
+      const wins = journalEntries.filter(e => e.outcome === 'WIN').length;
+      const losses = journalEntries.filter(e => e.outcome === 'LOSS').length;
+      const be = journalEntries.filter(e => e.outcome === 'BE').length;
+      const winRate = total > 0 ? Math.round((wins / total) * 100) : 0;
+
+      document.getElementById('stat-total-trades').textContent = total;
+      document.getElementById('stat-win-rate').textContent = `${winRate}%`;
+      document.getElementById('stat-wins').textContent = wins;
+      document.getElementById('stat-losses').textContent = losses;
+      document.getElementById('stat-be').textContent = be;
+
+      const winPct = total > 0 ? (wins / total) * 100 : 0;
+      const bePct = total > 0 ? (be / total) * 100 : 0;
+      const lossPct = total > 0 ? (losses / total) * 100 : 0;
+      document.getElementById('bar-wins').style.width = `${winPct}%`;
+      document.getElementById('bar-be').style.width = `${bePct}%`;
+      document.getElementById('bar-losses').style.width = `${lossPct}%`;
+
+      const listEl = document.getElementById('journal-list');
+      if (!listEl) return;
+
+      if (total === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 px-4 border border-dashed border-slate-800 rounded-2xl">
+            <p class="text-sm text-slate-400">No demo trades logged yet.</p>
+            <p class="text-xs text-slate-500 mt-1">Use the form on the left to log a practice setup or click "+ Load Sample Entries".</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = journalEntries.map(item => {
+        const outcomeBadge = item.outcome === 'WIN'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : item.outcome === 'LOSS'
+          ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+          : 'bg-slate-500/15 text-slate-300 border-slate-500/30';
+
+        const dirBadge = item.direction === 'BUY'
+          ? 'text-emerald-400 bg-emerald-500/10'
+          : 'text-rose-400 bg-rose-500/10';
+
+        return `
+          <div class="p-4 rounded-xl bg-navy-950/90 border border-slate-800 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold ${dirBadge}">${item.direction} XAU/USD</span>
+                <span class="text-xs text-slate-400 font-mono">${item.date}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold border ${outcomeBadge}">${item.outcome}</span>
+                <button onclick="deleteJournalEntry(${item.id})" class="text-slate-500 hover:text-rose-400 transition p-1" title="Delete entry">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div class="text-sm font-bold text-white">${item.setup}</div>
+            <div class="flex flex-wrap gap-4 text-xs font-mono text-slate-400">
+              <span>Entry: <strong class="text-slate-200">${Number(item.entry).toFixed(2)}</strong></span>
+              <span>SL: <strong class="text-rose-400">${Number(item.sl).toFixed(2)}</strong></span>
+              <span>TP: <strong class="text-emerald-400">${Number(item.tp).toFixed(2)}</strong></span>
+            </div>
+            <p class="text-xs text-slate-400 italic">"${item.notes}"</p>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. RISK-AWARENESS CALCULATOR & PSYCHOLOGY CHECKLIST
+    // =========================================================================
+    function calculateGoldRisk() {
+      const balance = parseFloat(document.getElementById('risk-balance').value) || 0;
+      const riskPct = parseFloat(document.getElementById('risk-percent').value) || 1;
+      const slDollars = parseFloat(document.getElementById('risk-sl-dollars').value) || 1;
+
+      const pctDisplay = document.getElementById('risk-percent-display');
+      const warningBox = document.getElementById('risk-warning-box');
+      if (riskPct <= 1.5) {
+        pctDisplay.textContent = `${riskPct.toFixed(1)}% (Recommended Safe Zone)`;
+        pctDisplay.className = 'font-mono font-bold text-emerald-400';
+        warningBox.classList.add('hidden');
+      } else if (riskPct <= 2.0) {
+        pctDisplay.textContent = `${riskPct.toFixed(1)}% (Moderate Limit)`;
+        pctDisplay.className = 'font-mono font-bold text-amber-400';
+        warningBox.classList.add('hidden');
+      } else {
+        pctDisplay.textContent = `${riskPct.toFixed(1)}% (High Risk Alert!)`;
+        pctDisplay.className = 'font-mono font-bold text-rose-400';
+        warningBox.classList.remove('hidden');
+      }
+
+      const pips = Math.round(slDollars * 10);
+      const points = Math.round(slDollars * 100);
+      document.getElementById('risk-sl-pips-hint').textContent = `= ${pips} Pips / ${points} Points`;
+
+      const maxDollarRisk = balance * (riskPct / 100);
+      const rawLots = slDollars > 0 ? maxDollarRisk / (slDollars * 100) : 0;
+      const safeLots = Math.max(0.01, Math.floor(rawLots * 100) / 100);
+      const rewardTarget = maxDollarRisk * 2;
+
+      document.getElementById('out-lot-size').textContent = rawLots < 0.01 ? '< 0.01' : safeLots.toFixed(2);
+      document.getElementById('out-dollar-risk').textContent = `$${maxDollarRisk.toFixed(2)}`;
+      document.getElementById('out-reward-target').textContent = `+$${rewardTarget.toFixed(2)}`;
+    }
+
+    function updatePsychScore() {
+      const checks = document.querySelectorAll('.psych-check');
+      const checkedCount = Array.from(checks).filter(c => c.checked).length;
+      const statusText = document.getElementById('psych-status-text');
+      const statusBox = document.getElementById('psych-status-box');
+
+      if (checkedCount === checks.length) {
+        statusText.textContent = '4 / 4 Checks Completed — Disciplined Mindset Ready!';
+        statusText.className = 'text-sm font-bold text-emerald-400 mt-1';
+        statusBox.className = 'p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center';
+      } else {
+        statusText.textContent = `${checkedCount} / 4 Checks Completed — Pause & Review`;
+        statusText.className = 'text-sm font-bold text-amber-400 mt-1';
+        statusBox.className = 'p-4 rounded-xl bg-navy-950 border border-slate-800 text-center';
+      }
+    }
+
+    // =========================================================================
+    // 8. INITIALIZATION ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupChartInteraction();
+      setChartTimeframe('1H');
+      renderCurriculum();
+      selectCandlePattern('bullish_engulfing');
+      renderJournal();
+      calculateGoldRisk();
+    });
+
+    window.addEventListener('resize', () => {
+      drawGoldChart();
+    });
+  </script>
+</body>
+</html>
